@@ -35,7 +35,8 @@ jobs:
           - mode: headless
             profile: systemd
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 120
+    # Portage can build WebKitGTK from source on desktop profiles.
+    timeout-minutes: ${{ matrix.mode == 'desktop' && 360 || 120 }}
     steps:
       - uses: actions/checkout@v6
         with:

@@ -24,7 +24,7 @@ desktop)
     cat >> /etc/portage/package.use/gp-connect <<'USE'
 x11-libs/gtk+:3 X wayland
 # Match the official desktop binhost's WebKit build.
-net-libs/webkit-gtk:4.1 keyring -wayland
+net-libs/webkit-gtk:4.1 keyring
 USE
     ;;
 *) exit 2 ;;
