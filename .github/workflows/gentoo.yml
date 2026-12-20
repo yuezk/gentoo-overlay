@@ -47,3 +47,28 @@ jobs:
             --volume "$GITHUB_WORKSPACE:/var/db/repos/yuezk:ro" \
             gentoo/stage3:${{ matrix.arch }}-${{ matrix.profile }} \
             bash /var/db/repos/yuezk/.github/scripts/test-packages.sh ${{ matrix.mode }}
+
+  publish:
+    name: Publish Gentoo release
+    needs: [pkgcheck, install]
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.base_ref == 'main' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      !github.event.pull_request.draft &&
+      startsWith(github.head_ref, 'chore/gp-connect-') &&
+      github.event.pull_request.body == format('Publish Gentoo {0}', github.event.pull_request.head.sha)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Merge the tested release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/merge" \
+            -f sha="$HEAD_SHA" -f merge_method=merge |
+            jq -er 'select(.merged == true) | .sha'
